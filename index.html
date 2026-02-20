@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magic Reveal</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:sans-serif;
+}
+
+/* ===== Stars ===== */
+.stars{
+  position:fixed;
+  width:100%;
+  height:100%;
+}
+
+.star{
+  position:absolute;
+  width:2px;
+  height:2px;
+  background:white;
+  border-radius:50%;
+  animation: twinkle 2s infinite ease-in-out;
+}
+
+@keyframes twinkle{
+  0%,100%{opacity:0.2;}
+  50%{opacity:1;}
+}
+
+/* ===== Fingerprint ===== */
+.fingerprint{
+  width:130px;
+  height:130px;
+  border:3px solid rgba(255,255,255,0.7);
+  border-radius:50%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  position:relative;
+  transition:0.3s;
+}
+
+.fingerprint::after{
+  content:"GIỮ 3 GIÂY";
+  color:white;
+  font-size:14px;
+}
+
+.progress{
+  position:absolute;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  border:4px solid rgba(255,255,255,0.2);
+}
+
+.progress.active{
+  animation: loading 3s linear forwards;
+}
+
+@keyframes loading{
+  from{ box-shadow:0 0 0px white inset; }
+  to{ box-shadow:0 0 50px white inset; }
+}
+
+/* ===== Reveal ===== */
+.reveal{
+  position:absolute;
+  opacity:0;
+  transition:2s ease;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+}
+
+.reveal.active{
+  opacity:1;
+}
+
+/* ===== Image ===== */
+.profile{
+  width:260px;
+  border-radius:20px;
+  cursor:pointer;
+  transition:0.5s;
+  position:relative;
+}
+
+.glow{
+  position:absolute;
+  width:320px;
+  height:320px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(255,255,200,0.7) 0%, rgba(255,255,200,0.1) 40%, transparent 70%);
+  filter:blur(30px);
+  z-index:-1;
+  opacity:0;
+  transition:1s;
+}
+
+.music-playing .glow{
+  opacity:1;
+}
+
+@keyframes float{
+  0%{transform:rotate(-2deg) scale(1);}
+  50%{transform:rotate(2deg) scale(1.05);}
+  100%{transform:rotate(-2deg) scale(1);}
+}
+
+.music-playing .profile{
+  animation: float 3s ease-in-out infinite;
+}
+
+.fade-out{
+  opacity:0;
+  filter:blur(10px);
+  transition:1.5s ease;
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="fingerprint" id="fingerprint">
+  <div class="progress" id="progress"></div>
+</div>
+
+<div class="reveal" id="reveal">
+  <div class="glow"></div>
+  <img src="2.jpg" class="profile" id="profile">
+</div>
+
+<audio id="music" src="1.mp3"></audio>
+
+<script>
+
+/* ===== Stars ===== */
+const starsContainer=document.getElementById("stars");
+for(let i=0;i<150;i++){
+  const star=document.createElement("div");
+  star.className="star";
+  star.style.top=Math.random()*100+"%";
+  star.style.left=Math.random()*100+"%";
+  star.style.animationDuration=(Math.random()*3+1)+"s";
+  starsContainer.appendChild(star);
+}
+
+/* ===== Hold Logic ===== */
+let timer;
+const fingerprint=document.getElementById("fingerprint");
+const progress=document.getElementById("progress");
+const reveal=document.getElementById("reveal");
+
+function startHold(){
+  progress.classList.add("active");
+  timer=setTimeout(()=>{
+    fingerprint.classList.add("fade-out");
+    starsContainer.classList.add("fade-out");
+
+    setTimeout(()=>{
+      fingerprint.style.display="none";
+      reveal.classList.add("active");
+    },1500);
+
+  },3000);
+}
+
+function cancelHold(){
+  clearTimeout(timer);
+  progress.classList.remove("active");
+}
+
+fingerprint.addEventListener("mousedown",startHold);
+fingerprint.addEventListener("mouseup",cancelHold);
+fingerprint.addEventListener("mouseleave",cancelHold);
+
+fingerprint.addEventListener("touchstart",startHold);
+fingerprint.addEventListener("touchend",cancelHold);
+
+/* ===== Music ===== */
+const profile=document.getElementById("profile");
+const music=document.getElementById("music");
+
+profile.addEventListener("click",()=>{
+  if(music.paused){
+    music.play();
+    document.body.classList.add("music-playing");
+  }else{
+    music.pause();
+    document.body.classList.remove("music-playing");
+  }
+});
+
+</script>
+
+</body>
+</html>
